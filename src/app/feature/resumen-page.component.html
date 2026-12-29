@@ -1,0 +1,81 @@
+<main>
+  <h1>Resumen de compras</h1>
+
+  <form [formGroup]="formulario" (ngSubmit)="buscar()">
+    <label for="cliente-id">Id del cliente</label>
+    <div class="campo">
+      <input
+        id="cliente-id"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        aria-describedby="cliente-id-error"
+        [attr.aria-invalid]="clienteId.touched && clienteId.invalid"
+        formControlName="clienteId"
+      />
+      <button type="submit">Consultar</button>
+    </div>
+    <p id="cliente-id-error" class="error-campo">
+      @if (clienteId.touched && clienteId.invalid) {
+        Escribe un número entero mayor que cero.
+      }
+    </p>
+  </form>
+
+  <section aria-live="polite">
+    @if (estado$ | async; as estado) {
+      @switch (estado.tipo) {
+        @case ('inicial') {
+          <p class="aviso">Escribe el id de un cliente para ver sus productos y el total.</p>
+        }
+        @case ('cargando') {
+          <p class="aviso cargando">Consultando…</p>
+        }
+        @case ('error') {
+          <div class="aviso error">
+            <p>{{ estado.mensaje }}</p>
+            @if (estado.reintentable) {
+              <button type="button" (click)="reintentar(estado.clienteId)">Reintentar</button>
+            }
+          </div>
+        }
+        @case ('vacio') {
+          <h2>{{ estado.resumen.cliente.nombre }}</h2>
+          <p class="email">{{ estado.resumen.cliente.email }}</p>
+          <p class="aviso">Este cliente no tiene productos.</p>
+        }
+        @case ('exito') {
+          <h2>{{ estado.resumen.cliente.nombre }}</h2>
+          <p class="email">{{ estado.resumen.cliente.email }}</p>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col">Precio</th>
+                <th scope="col">Cant.</th>
+                <th scope="col">Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- $index: la API no envía id de producto y un título puede repetirse entre carritos. -->
+              @for (producto of estado.resumen.productos; track $index) {
+                <tr>
+                  <td>{{ producto.titulo }}</td>
+                  <td>{{ producto.precio | number: '1.2-2' }}</td>
+                  <td>{{ producto.cantidad }}</td>
+                  <td>{{ producto.valor | number: '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" colspan="3">Total</th>
+                <td>{{ estado.resumen.total | number: '1.2-2' }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        }
+      }
+    }
+  </section>
+</main>
